@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The version without call recording, for other phones: Play Protect blocks downloaded apps that
+     have an accessibility service. Takes out everything the :recorder module adds. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />
+
+    <application>
+        <activity android:name=".ui.recordings.RecordingsActivity" tools:node="remove" />
+        <service android:name="com.ayan.dialer.recorder.RecordingService" tools:node="remove" />
+        <service android:name="com.ayan.dialer.recorder.RecorderAccessibilityService" tools:node="remove" />
+        <provider android:name="com.ayan.dialer.recorder.RecordingFileProvider" tools:node="remove" />
+    </application>
+</manifest>

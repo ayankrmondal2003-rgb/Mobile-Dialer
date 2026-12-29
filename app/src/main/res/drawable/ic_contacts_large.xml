@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma "Dialer" icon, stroked white and tinted where used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="34dp"
+    android:height="34dp"
+    android:viewportWidth="34"
+    android:viewportHeight="34">
+    <path
+        android:pathData="M10.625 4.25H23.375C25.331 4.25 26.9167 5.83566 26.9167 7.79167V26.2083C26.9167 28.1643 25.331 29.75 23.375 29.75H10.625C8.66899 29.75 7.08333 28.1643 7.08333 26.2083V7.79167C7.08333 5.83566 8.66899 4.25 10.625 4.25Z"
+        android:strokeWidth="2.83333"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M19.8333 12.75C19.8333 14.3148 18.5648 15.5833 17 15.5833C15.4352 15.5833 14.1667 14.3148 14.1667 12.75C14.1667 11.1852 15.4352 9.91667 17 9.91667C18.5648 9.91667 19.8333 11.1852 19.8333 12.75Z"
+        android:strokeWidth="2.83333"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M12.0417 22.6667V21.25C12.0417 19.935 12.5641 18.6738 13.4939 17.7439C14.4238 16.8141 15.685 16.2917 17 16.2917C18.315 16.2917 19.5762 16.8141 20.5061 17.7439C21.4359 18.6738 21.9583 19.935 21.9583 21.25V22.6667M4.25 11.3333H7.08333M4.25 22.6667H7.08333"
+        android:strokeWidth="2.83333"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+</vector>

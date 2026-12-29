@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recorder_a11y_label">Dialer call recording</string>
+    <string name="recorder_a11y_description">Lets Dialer record your calls when you press Record during a call. Android only allows call recording for apps with an accessibility service turned on. This service reads nothing on screen and does nothing else. Recordings stay on this phone.</string>
+    <string name="recorder_channel">Call recording</string>
+    <string name="recorder_channel_body">Shown while a call is being recorded</string>
+    <string name="recorder_notification_title">Recording call</string>
+    <string name="recorder_notification_stop">Stop</string>
+</resources>

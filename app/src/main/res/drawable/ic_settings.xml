@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings gear. Drawn for this app in the style of the Figma icons; stroked white and tinted where used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M10.43,5.18L10.66,2.49L13.34,2.49L13.57,5.18L15.71,6.06L17.78,4.33L19.67,6.22L17.94,8.29L18.82,10.43L21.51,10.66L21.51,13.34L18.82,13.57L17.94,15.71L19.67,17.78L17.78,19.67L15.71,17.94L13.57,18.82L13.34,21.51L10.66,21.51L10.43,18.82L8.29,17.94L6.22,19.67L4.33,17.78L6.06,15.71L5.18,13.57L2.49,13.34L2.49,10.66L5.18,10.43L6.06,8.29L4.33,6.22L6.22,4.33L8.29,6.06ZM9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+</vector>

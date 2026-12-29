@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dialer</string>
+
+    <!-- Tabs -->
+    <string name="tab_keypad">Keypad</string>
+    <string name="tab_recents">Recents</string>
+    <string name="tab_contacts">Contacts</string>
+
+    <!-- Keypad -->
+    <string name="dialpad_number_label">Enter number</string>
+    <string name="dialpad_match_number">%1$s · Number match</string>
+    <string name="dialpad_match_name">%1$s · Name match</string>
+    <string name="cd_open_contact">Open %1$s</string>
+    <string name="dialpad_call">Call</string>
+    <string name="cd_backspace">Delete last digit</string>
+
+    <!-- Recents -->
+    <string name="recents_filter_all">All</string>
+    <string name="recents_filter_missed">Missed</string>
+    <string name="recents_today">Today</string>
+    <string name="recents_yesterday">Yesterday</string>
+    <string name="call_type_incoming">Incoming</string>
+    <string name="call_type_outgoing">Outgoing</string>
+    <string name="call_type_missed">Missed</string>
+    <string name="call_type_declined">Declined</string>
+    <string name="call_type_blocked">Blocked</string>
+    <string name="private_number">Private number</string>
+    <string name="recents_noaccess_title">Call history access is off</string>
+    <string name="recents_noaccess_body">Allow access to see the calls you made, received and missed.</string>
+    <string name="recents_blocked_body">Turn on Call logs for Dialer in Settings › Permissions to see your calls here.</string>
+    <string name="recents_empty_title">No recent calls</string>
+    <string name="recents_empty_body">Your call history will appear here.</string>
+    <string name="recents_missed_empty_title">No missed calls</string>
+    <string name="recents_missed_empty_body">Calls you miss will appear here.</string>
+
+    <!-- Contacts -->
+    <string name="contacts_search_hint">Search contacts</string>
+    <string name="contacts_noaccess_title">Contacts access is off</string>
+    <string name="contacts_noaccess_body">Allow access to see your contacts here and to find people by typing on the dialpad.</string>
+    <string name="contacts_blocked_body">Turn on Contacts for Dialer in Settings › Permissions to see them here.</string>
+    <string name="contacts_empty_title">No contacts yet</string>
+    <string name="contacts_empty_body">Saved contacts will appear here.</string>
+    <string name="contacts_favourites">Favourites</string>
+    <string name="action_add_contact">Add contact</string>
+    <string name="contacts_nomatch_title">No matches</string>
+    <string name="contacts_nomatch_body">No contact matches “%1$s”.</string>
+
+    <!-- Contact details -->
+    <string name="details_title">Contact details</string>
+    <string name="details_recent_calls">Recent calls</string>
+    <string name="details_missing">This contact is no longer on your phone.</string>
+    <string name="details_call_time">%1$s · %2$s</string>
+    <string name="cd_back">Back</string>
+
+    <!-- Lists -->
+    <string name="action_allow_access">Allow access</string>
+    <string name="action_open_settings">Open settings</string>
+
+    <!-- First-run setup -->
+    <string name="setup_pill">Welcome</string>
+    <string name="setup_title">Set up Dialer</string>
+    <string name="setup_subtitle">Choose what Dialer can use. You can skip any step and change it later in Settings.</string>
+    <string name="setup_contacts_title">Contacts</string>
+    <string name="setup_contacts_body">Show names and photos, and find people by typing on the dialpad.</string>
+    <string name="setup_calllog_title">Call history</string>
+    <string name="setup_calllog_body">Show the calls you made, received and missed.</string>
+    <string name="setup_role_title">Default phone app</string>
+    <string name="setup_role_body">Lets Dialer make and answer your calls. Switch back any time in Settings, Default apps, Phone app.</string>
+    <string name="setup_role_body_later">Lets Dialer make and answer your calls. Turns on in a later update, once Dialer can handle calls itself.</string>
+    <string name="setup_privacy">Your contacts and calls stay on this phone. Dialer has no internet access.</string>
+    <string name="setup_continue">Continue</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_set">Set</string>
+    <string name="status_allowed">Allowed</string>
+    <string name="status_later">Later</string>
+
+    <!-- Rows -->
+    <string name="swipe_right_to_call">Swipe right to call</string>
+    <string name="swipe_left_to_message">Swipe left to message</string>
+    <string name="cd_call_person">Call %1$s</string>
+    <string name="cd_message_person">Message %1$s</string>
+    <string name="action_call">Call</string>
+    <string name="action_message">Message</string>
+    <string name="release_to_call">Release to call</string>
+    <string name="release_to_message">Release to message</string>
+    <string name="toggle_on">On</string>
+    <string name="toggle_off">Off</string>
+    <string name="state_selected">Selected</string>
+
+    <!-- Call screens -->
+    <string name="call_status_incoming">Incoming call</string>
+    <string name="call_status_calling">Calling…</string>
+    <string name="call_status_active">Active call</string>
+    <string name="call_unknown">Unknown</string>
+    <string name="call_status_incoming_video">Incoming video call</string>
+    <string name="call_status_calling_video">Video calling…</string>
+    <string name="call_video">Video call</string>
+    <string name="call_answer_video">Answer with video</string>
+    <string name="call_video_start">Start video</string>
+    <string name="call_video_stop">Stop video</string>
+    <string name="call_video_flip">Flip</string>
+    <string name="cd_video_theirs">Their video</string>
+    <string name="cd_video_yours">Your video</string>
+    <string name="video_asking">Asking to switch to video…</string>
+    <string name="video_asked">They want to switch to video</string>
+    <string name="video_accept">Turn on</string>
+    <string name="video_refuse">Stay on voice</string>
+    <string name="video_waiting">Waiting for their video</string>
+    <string name="video_paused">Video paused</string>
+    <string name="video_declined">They stayed on voice</string>
+    <string name="video_no_answer">No answer to the video request</string>
+    <string name="video_failed">The network couldn\'t start video on this call</string>
+    <string name="video_camera_failed">The camera couldn\'t start</string>
+    <string name="video_needs_camera">Video calls need the camera permission</string>
+    <string name="call_name_from_network">Name from network</string>
+    <string name="call_quick_reply">Quick reply</string>
+    <string name="call_silence">Silence</string>
+    <string name="call_block">Block</string>
+    <string name="call_save">Save</string>
+    <string name="call_decline">Decline</string>
+    <string name="call_answer">Answer</string>
+    <string name="call_answer_video_on">Video on when you answer</string>
+    <string name="call_tap_again">Tap again to confirm</string>
+    <string name="slide_hint">Slide to answer or decline</string>
+    <string name="slide_release_answer">Release to answer</string>
+    <string name="slide_release_decline">Release to decline</string>
+    <string name="call_end">End call</string>
+    <string name="call_mute">Mute</string>
+    <string name="call_keypad">Keypad</string>
+    <string name="call_speaker">Speaker</string>
+    <string name="call_hold">Hold</string>
+    <string name="call_add">Add call</string>
+    <string name="call_more">More</string>
+    <string name="call_keypad_label">Keypad</string>
+    <string name="cd_hide_keypad">Hide keypad</string>
+
+    <!-- Not built yet (phase 4) -->
+    <string name="call_silenced">Silenced</string>
+    <string name="call_status_on_hold">On hold</string>
+    <string name="call_choose_sim">Call with</string>
+    <string name="call_sim_number">SIM %1$d</string>
+    <string name="route_phone">Phone</string>
+    <string name="route_headset">Headset</string>
+    <string name="route_bluetooth">Bluetooth</string>
+    <string name="return_to_call">Return to call</string>
+    <string name="channel_incoming">Incoming calls</string>
+    <string name="channel_incoming_body">Shows who is calling, with Answer and Decline. Full screen when the phone is locked.</string>
+    <string name="channel_ongoing">Ongoing calls</string>
+    <string name="channel_ongoing_body">The call in progress, with its timer and End call.</string>
+    <string name="setup_notifications_title">Incoming calls</string>
+    <string name="setup_notifications_body">Show who is calling, on the lock screen and as a banner while you use the phone.</string>
+    <string name="setup_pill_update">New</string>
+    <string name="setup_title_update">Dialer can call</string>
+    <string name="setup_subtitle_update">Dialer can now make and answer calls itself. Make it your phone app to try it; you can switch back in Settings, Default apps.</string>
+    <string name="call_number_and_sim">%1$s · %2$s</string>
+    <string name="call_swap">Swap</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_edit">Edit</string>
+    <string name="reply_later">Can\'t talk now. Call you later?</string>
+    <string name="reply_right_back">I\'ll call you right back.</string>
+    <string name="reply_on_my_way">I\'m on my way.</string>
+    <string name="reply_whats_up">Can\'t talk now. What\'s up?</string>
+    <string name="reply_custom">Write your own…</string>
+    <string name="number_blocked">Number blocked</string>
+    <string name="no_app_for_this">No app on this phone can do that</string>
+    <string name="details_calling_preference">Calling preference</string>
+    <string name="details_block">Block number</string>
+    <string name="details_unblock">Unblock number</string>
+    <string name="details_blocked_numbers">Blocked numbers</string>
+    <string name="details_number_title">Number details</string>
+    <string name="caller_unknown_number">Unknown number</string>
+    <string name="caller_payphone">Payphone</string>
+    <string name="caller_conference">Conference call</string>
+    <plurals name="caller_conference_size">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <string name="call_on_call_with">On a call with %1$s</string>
+    <string name="call_end_and_answer">End call and answer</string>
+    <string name="call_merge">Merge</string>
+
+    <!-- Call recording -->
+    <string name="recordings_title">Call recording</string>
+    <string name="recordings_intro">Press Record on the call screen to record a call; it stops when the call ends. Tell the other person you\'re recording. Recordings stay on this phone unless you share one.</string>
+    <string name="recordings_setup">Setup</string>
+    <string name="recordings_setup_done">Set up. To turn recording off, turn off “Dialer call recording” in Settings, Accessibility.</string>
+    <string name="recordings_step_mic">Microphone</string>
+    <string name="recordings_step_mic_body">To record the call.</string>
+    <string name="recordings_step_a11y">Accessibility service</string>
+    <string name="recordings_step_a11y_body">Turn on “Dialer call recording” under Installed apps. Android only allows recording during calls this way. It reads nothing on screen.</string>
+    <string name="recordings_restricted">If Android says “Restricted setting”, open App info, tap ⋮, choose Allow restricted settings, then try again.</string>
+    <string name="recordings_app_info">App info</string>
+    <string name="recordings_allow">Allow</string>
+    <string name="recordings_open_settings">Open</string>
+    <string name="recordings_done">Done</string>
+    <string name="recordings_saved">Recordings</string>
+    <string name="recordings_sound">Sound</string>
+    <string name="recordings_even_out">Even out voices</string>
+    <string name="recordings_even_out_body">Raises the quieter voice, so both sides sound alike. For the next recordings.</string>
+    <string name="recordings_keep">Keep recordings</string>
+    <string name="recordings_keep_forever">Forever</string>
+    <string name="recordings_keep_year">1 year</string>
+    <string name="recordings_keep_90">90 days</string>
+    <string name="recordings_keep_30">30 days</string>
+    <string name="recordings_keep_body_forever">Recordings stay until you delete them.</string>
+    <string name="recordings_keep_body">Recordings older than %1$s are deleted when you open Dialer.</string>
+    <plurals name="recordings_keep_confirm">
+        <item quantity="one">%1$d recording is older than %2$s. Delete it now?</item>
+        <item quantity="other">%1$d recordings are older than %2$s. Delete them now?</item>
+    </plurals>
+    <string name="recordings_keep_delete_now">Delete now</string>
+    <string name="recordings_keep_cancel">Cancel</string>
+    <string name="recordings_empty_title">No recordings yet</string>
+    <string name="recordings_empty_body">Press Record during a call. Recordings stay on this phone.</string>
+    <string name="recordings_no_call">Call not in history</string>
+    <string name="recordings_play">Play</string>
+    <string name="recordings_stop">Stop</string>
+    <string name="recordings_share">Share recording</string>
+    <string name="recordings_delete">Delete recording</string>
+    <string name="recordings_delete_confirm">Sure?</string>
+    <string name="recordings_on_phone">Recordings stay on this phone.</string>
+    <string name="recordings_manage">Manage</string>
+    <string name="recents_filter_recorded">Recorded</string>
+    <string name="recents_recorded_empty_title">No recorded calls</string>
+    <string name="recents_recorded_empty_body">Press Record on the call screen during a call.</string>
+    <string name="recents_recorded_mark">Recorded</string>
+    <string name="details_recordings">Recordings</string>
+    <string name="recording_not_set_up">Recording not set up</string>
+    <string name="recording_not_set_up_body">Allow it once in Call recording.</string>
+    <string name="recording_ready">Record this call</string>
+    <string name="recording_ready_body">Tell the other person.</string>
+    <string name="recording_on">Recording · %1$s</string>
+    <string name="recording_on_body">Saved on this phone when you stop or hang up.</string>
+    <string name="recording_failed">Recording didn\'t start</string>
+    <string name="recording_failed_mic">The microphone isn\'t allowed.</string>
+    <string name="recording_failed_busy">The microphone is busy. Try again.</string>
+    <string name="recording_failed_not_allowed">Android didn\'t allow it from the background. Try again on this screen.</string>
+    <string name="recording_record">Record</string>
+    <string name="recording_stop">Stop</string>
+    <string name="recording_set_up">Set up</string>
+    <string name="recording_ok">OK</string>
+    <string name="cd_recording_level">Sound level %1$d%%</string>
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_call_assist">Call Assist</string>
+    <string name="settings_general">General</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_about">About</string>
+    <string name="settings_caller_id">Caller ID</string>
+    <string name="settings_network_names">Names from the network</string>
+    <string name="settings_network_names_body">For numbers you haven\'t saved, show the caller name your operator sends. Applies from the next call.</string>
+    <string name="settings_spam_note">Dialer has no spam list, because checking numbers would mean sending them over the internet. You can block a number on the incoming call screen or in its details.</string>
+    <string name="settings_accessibility">Accessibility</string>
+    <string name="settings_accounts">Calling accounts</string>
+    <string name="settings_display">Display options</string>
+    <string name="settings_portrait">Keep portrait mode on calls</string>
+    <string name="settings_portrait_body">Stops the call screen turning sideways during a call.</string>
+    <string name="settings_sort_by">Sort contacts by</string>
+    <string name="settings_first_name">First name</string>
+    <string name="settings_last_name">Last name</string>
+    <string name="settings_name_format">Name format</string>
+    <string name="settings_first_first">First name first</string>
+    <string name="settings_last_first">Last name first</string>
+    <string name="settings_names_note">These two change the Contacts list.</string>
+    <string name="settings_gesture">Incoming call gesture</string>
+    <string name="settings_gesture_slide">Horizontal swipe</string>
+    <string name="settings_gesture_tap">Single tap</string>
+    <string name="settings_gesture_slide_body">Slide right to answer or left to decline. A touch by accident does nothing.</string>
+    <string name="settings_gesture_tap_body">Tap Answer or Decline. A touch by accident can answer a call.</string>
+    <string name="settings_sounds">Sounds and vibration</string>
+    <string name="settings_call_vibration">Call vibration</string>
+    <string name="settings_call_vibration_body">One buzz when a call connects, two when it ends.</string>
+    <string name="settings_key_vibration">Keypad vibration</string>
+    <string name="settings_key_vibration_body">A light tap when you press a key.</string>
+    <string name="settings_phone_sounds">Phone sound settings</string>
+    <string name="settings_phone_sounds_body">Ringtone, volume and vibration while ringing</string>
+    <string name="settings_voicemail">Voicemail</string>
+    <string name="settings_announce">Caller ID announcement</string>
+    <string name="settings_announce_never">Never</string>
+    <string name="settings_announce_headset">Only when using a headset</string>
+    <string name="settings_announce_always">Always</string>
+    <string name="settings_announce_body">Reads the caller\'s name or number aloud while the phone rings. It uses a voice stored on your phone and stays quiet in silent mode and Do Not Disturb.</string>
+    <string name="settings_flip">Flip to silence</string>
+    <string name="settings_flip_body">To silence an incoming call, turn your phone face down.</string>
+    <string name="settings_default_app">Default phone app</string>
+    <string name="settings_default_yes">Dialer</string>
+    <string name="settings_default_no">Another app. Tap to choose Dialer.</string>
+    <string name="settings_version">Version</string>
+    <string name="announce_call_from">Call from %1$s</string>
+</resources>

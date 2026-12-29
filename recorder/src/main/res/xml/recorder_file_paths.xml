@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the recordings folder can be shared, one file at a time (see RecordingFileProvider). -->
+<paths>
+    <files-path
+        name="recordings"
+        path="recordings/" />
+</paths>

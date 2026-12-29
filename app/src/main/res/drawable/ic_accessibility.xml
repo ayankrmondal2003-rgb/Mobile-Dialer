@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Person with open arms. Drawn for this app in the style of the Figma icons; stroked white and tinted where used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M10.3,4.5a1.7,1.7 0 1,0 3.4,0a1.7,1.7 0 1,0 -3.4,0M4.5,8.5C9,10 15,10 19.5,8.5M9.7,9.6V14L8.2,20.5M14.3,9.6V14L15.8,20.5M9.7,14H14.3"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+</vector>

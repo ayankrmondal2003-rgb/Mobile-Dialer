@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme only: Compose draws everything. Dark, so the first frame never flashes white. -->
+    <style name="Theme.Dialer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/aurora_bottom</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <color name="aurora_bottom">#FF090D1D</color>
+</resources>

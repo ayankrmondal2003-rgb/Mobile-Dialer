@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher foreground: the Figma phone glyph, filled with the app's green. Also the themed (monochrome) icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="28.4"
+        android:translateY="29.1"
+        android:scaleX="2.4"
+        android:scaleY="2.4">
+        <path android:pathData="M18.3333 14.0833V16.5833C18.3345 16.817 18.2865 17.0482 18.1926 17.2621C18.0986 17.476 17.9607 17.6678 17.7878 17.8249C17.6149 17.9821 17.411 18.1011 17.1891 18.1744C16.9672 18.2476 16.7325 18.2734 16.5 18.25C14.1525 18.0011 11.8969 17.2016 9.91667 15.9167C8.07311 14.7412 6.50882 13.1769 5.33333 11.3333C4.03598 9.32852 3.23603 7.04294 3 4.66667C2.9192 4.41074 2.90139 4.13908 2.9481 3.8748C2.99481 3.61051 3.10466 3.36141 3.26829 3.14869C3.43193 2.93596 3.64452 2.7659 3.88798 2.65296C4.13144 2.54002 4.39857 2.48755 4.66667 2.5H7.16667C7.56861 2.49546 7.95865 2.63633 8.26492 2.89666C8.5712 3.15699 8.77306 3.51924 8.83333 3.91667L9.25 6.41667C9.34527 6.72544 9.34874 7.05524 9.25996 7.36594C9.17119 7.67664 8.99402 7.95484 8.75 8.16667L7.66667 9.25C8.74065 11.2223 10.3611 12.8427 12.3333 13.9167L13.4167 12.8333C13.6215 12.6046 13.8855 12.4368 14.1796 12.3486C14.4737 12.2603 14.7864 12.2551 15.0833 12.3333L17 12.75C17.3309 12.8116 17.6354 12.972 17.8734 13.21C18.1113 13.448 18.2717 13.7524 18.3333 14.0833Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="4"
+                    android:startY="2"
+                    android:endX="17"
+                    android:endY="18">
+                    <item android:offset="0" android:color="#FF2FD08C" />
+                    <item android:offset="1" android:color="#FF0B8F5E" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

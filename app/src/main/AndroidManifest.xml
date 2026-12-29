@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Read only, asked for when needed. Phase 3 adds the telecom ones.
+        Never add INTERNET: the app has no ads, analytics or network use.
+    -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Phase 3, real calls: place calls as the default phone app, show the call notification
+         (full screen when locked), and turn the screen off near your face during earpiece calls. -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Which SIMs can call (dual-SIM choice and labels). The default-phone-app role grants it. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- A short buzz when a call connects or ends. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Operator video calls: the phone's calling system uses the camera on this app's behalf. Asked
+         for only when a video call is started or answered. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <!-- Built for one phone, which has telephony; declared so the permissions above don't imply it. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+
+    <!-- Lets calls be handed to the current phone app (ACTION_DIAL) until this app is it. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <!-- Caller ID announcement speaks with the phone's text-to-speech. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".DialerApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Dialer">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- A default phone app must open its dialpad for ACTION_DIAL, with and without a number. -->
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="tel" />
+            </intent-filter>
+        </activity>
+
+        <!-- Call recording: setup and all recordings (opened from the call screen and Recents). -->
+        <activity
+            android:name=".ui.recordings.RecordingsActivity"
+            android:exported="false"
+            android:label="@string/recordings_title" />
+
+        <!-- The call screens: own task, over the lock screen, gone from Recents when the call ends. -->
+        <activity
+            android:name=".ui.call.CallActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.ayan.dialer.call"
+            android:turnScreenOn="true" />
+
+        <!--
+            Telecom binds this while Dialer is the default phone app (ROLE_DIALER) and a call exists.
+            It provides the in-call UI; Telecom keeps playing the ringtone (no IN_CALL_SERVICE_RINGING).
+            Only the system can bind it (BIND_INCALL_SERVICE); the docs say not to mark it exported=false.
+        -->
+        <service
+            android:name=".call.DialerInCallService"
+            android:exported="true"
+            android:permission="android.permission.BIND_INCALL_SERVICE">
+            <meta-data
+                android:name="android.telecom.IN_CALL_SERVICE_UI"
+                android:value="true" />
+            <intent-filter>
+                <action android:name="android.telecom.InCallService" />
+            </intent-filter>
+        </service>
+
+        <!-- Decline / End call from the notification; only our own PendingIntents reach it. -->
+        <receiver
+            android:name=".call.CallActionReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

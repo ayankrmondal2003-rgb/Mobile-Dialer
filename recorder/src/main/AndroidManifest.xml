@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Records your side of the call through the microphone; asked for on the Recordings screen. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+    <application>
+        <!-- Runs only while a recording is going on, with a "Recording call" notification. -->
+        <service
+            android:name=".RecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!--
+            Does nothing and reads nothing on screen (no events, no window content). Android lets an
+            app with an accessibility service turned on record audio during a call; that is its only
+            purpose. Only the system can bind it (BIND_ACCESSIBILITY_SERVICE).
+        -->
+        <service
+            android:name=".RecorderAccessibilityService"
+            android:exported="true"
+            android:label="@string/recorder_a11y_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/recorder_accessibility" />
+        </service>
+
+        <!-- Shares a recording only when the owner presses Share: one file, read-only, to the app
+             they pick. Not exported; access is granted per share. -->
+        <provider
+            android:name=".RecordingFileProvider"
+            android:authorities="${applicationId}.recordings"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/recorder_file_paths" />
+        </provider>
+    </application>
+</manifest>

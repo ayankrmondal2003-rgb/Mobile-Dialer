@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma "Dialer" icon, stroked white and tinted where used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="19dp"
+    android:height="19dp"
+    android:viewportWidth="19"
+    android:viewportHeight="19">
+    <path
+        android:pathData="M5.14583 5.14583L13.8542 13.8542M15.8333 9.5C15.8333 11.1797 15.1661 12.7906 13.9783 13.9783C12.7906 15.1661 11.1797 15.8333 9.5 15.8333C7.8203 15.8333 6.20939 15.1661 5.02166 13.9783C3.83393 12.7906 3.16667 11.1797 3.16667 9.5C3.16667 7.8203 3.83393 6.20939 5.02166 5.02166C6.20939 3.83393 7.8203 3.16667 9.5 3.16667C11.1797 3.16667 12.7906 3.83393 13.9783 5.02166C15.1661 6.20939 15.8333 7.8203 15.8333 9.5Z"
+        android:strokeWidth="1.58333"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+</vector>

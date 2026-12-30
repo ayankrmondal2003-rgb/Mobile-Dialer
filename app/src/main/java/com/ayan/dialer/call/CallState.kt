@@ -64,6 +64,8 @@ sealed interface CallState {
         val simChoices: List<SimChoice> = emptyList(),
         val sim: String? = null,
         val video: Boolean = false,
+        /** Mute and speaker can be set before the other side picks up. */
+        val audio: AudioSnapshot = AudioSnapshot(),
     ) : CallState
     data class Active(
         val party: CallParty,
@@ -97,6 +99,14 @@ val CallState.party: CallParty?
         is CallState.Ended -> party
     }
 
+/** Mute and audio route while a call is being placed or going on; null when there is nothing to set. */
+val CallState.audio: AudioSnapshot?
+    get() = when (this) {
+        is CallState.Dialing -> audio
+        is CallState.Active -> AudioSnapshot(muted, route, routes)
+        else -> null
+    }
+
 /**
  * Whether the screen turns off while the proximity sensor is covered. Earpiece calls: a cheek can't
  * press buttons (but not on video calls, which are looked at). Ringing (pocket mode): a pocket can't answer or decline; it keeps ringing.
@@ -104,7 +114,7 @@ val CallState.party: CallParty?
 val CallState.screenOffWhenCovered: Boolean
     get() = when (this) {
         is CallState.Ringing -> true
-        is CallState.Dialing -> simChoices.isEmpty() && !video
+        is CallState.Dialing -> simChoices.isEmpty() && !video && audio.route == AudioRoute.Earpiece
         is CallState.Active -> route == AudioRoute.Earpiece && !video.on
         CallState.Idle, is CallState.Ended -> false
     }
@@ -170,7 +180,7 @@ object CallReducer {
         is CallEvent.Sync -> sync(state, event.call, event.audio, event.background)
         is CallEvent.IncomingRinging -> if (state is CallState.Idle || state is CallState.Ended) CallState.Ringing(event.party) else state
         is CallEvent.Dial -> if (state is CallState.Idle || state is CallState.Ended) CallState.Dialing(event.party) else state
-        is CallEvent.Connected -> if (state is CallState.Dialing) CallState.Active(state.party, event.at) else state
+        is CallEvent.Connected -> if (state is CallState.Dialing) CallState.Active(state.party, event.at, state.audio.muted, state.audio.route, state.audio.routes) else state
         is CallEvent.Answer -> if (state is CallState.Ringing) CallState.Active(state.party, event.at) else state
         CallEvent.Decline -> if (state is CallState.Ringing) CallState.Ended(state.party, EndReason.Declined, false) else state
         CallEvent.Hangup -> when (state) {
@@ -185,11 +195,19 @@ object CallReducer {
             is CallState.Ringing -> CallState.Ended(state.party, EndReason.Missed, false)
             else -> state
         }
-        CallEvent.ToggleMute -> if (state is CallState.Active) state.copy(muted = !state.muted) else state
+        CallEvent.ToggleMute -> when (state) {
+            is CallState.Dialing -> state.copy(audio = state.audio.copy(muted = !state.audio.muted))
+            is CallState.Active -> state.copy(muted = !state.muted)
+            else -> state
+        }
         CallEvent.ToggleSpeaker -> if (state is CallState.Active) {
             state.copy(route = if (state.speaker) AudioRoute.Earpiece else AudioRoute.Speaker)
         } else state
-        is CallEvent.SelectRoute -> if (state is CallState.Active && event.route in state.routes) state.copy(route = event.route) else state
+        is CallEvent.SelectRoute -> when {
+            state is CallState.Dialing && event.route in state.audio.routes -> state.copy(audio = state.audio.copy(route = event.route))
+            state is CallState.Active && event.route in state.routes -> state.copy(route = event.route)
+            else -> state
+        }
         CallEvent.Clear -> if (state is CallState.Ended) CallState.Idle else state
         // An ended call keeps its "ended" moment; anything else can't go on without Telecom.
         CallEvent.Reset -> if (state is CallState.Ended) state else CallState.Idle
@@ -208,8 +226,8 @@ object CallReducer {
         }
         return when (call.phase) {
             CallSnapshot.Phase.Ringing -> CallState.Ringing(call.party, call.sim, background?.takeIf { it.phase != CallSnapshot.Phase.Ended }?.party, call.video.on)
-            CallSnapshot.Phase.Dialing -> CallState.Dialing(call.party, sim = call.sim, video = call.video.on)
-            CallSnapshot.Phase.ChoosingSim -> CallState.Dialing(call.party, call.simChoices, call.sim, call.video.on)
+            CallSnapshot.Phase.Dialing -> CallState.Dialing(call.party, sim = call.sim, video = call.video.on, audio = audio)
+            CallSnapshot.Phase.ChoosingSim -> CallState.Dialing(call.party, call.simChoices, call.sim, call.video.on, audio)
             CallSnapshot.Phase.Active, CallSnapshot.Phase.Holding -> CallState.Active(
                 party = call.party,
                 connectedAt = call.connectedAt.takeIf { it > 0 } ?: (state as? CallState.Active)?.connectedAt ?: 0L,

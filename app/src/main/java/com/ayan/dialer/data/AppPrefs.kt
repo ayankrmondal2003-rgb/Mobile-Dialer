@@ -51,6 +51,7 @@ class AppPrefs(context: Context) {
             putBoolean("set_key_vibration", new.keypadVibration)
             putString("set_announce", new.announce.name)
             putBoolean("set_flip", new.flipToSilence)
+            putString("set_island_style", new.island.name)
         }
         _settings.value = new
     }
@@ -66,6 +67,9 @@ class AppPrefs(context: Context) {
             keypadVibration = prefs.getBoolean("set_key_vibration", d.keypadVibration),
             announce = Announce.entries.firstOrNull { it.name == prefs.getString("set_announce", null) } ?: d.announce,
             flipToSilence = prefs.getBoolean("set_flip", d.flipToSilence),
+            island = IslandStyle.entries.firstOrNull { it.name == prefs.getString("set_island_style", null) }
+                // 0.15.0 only had the pill, on or off.
+                ?: if (prefs.getBoolean("set_island", false)) IslandStyle.Pill else d.island,
         )
     }
 

@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import com.ayan.dialer.DialerApp
 import com.ayan.dialer.R
@@ -21,7 +22,11 @@ import com.ayan.dialer.ui.call.CallActivity
  * call screen when it's locked or asleep. Placed and live calls get a quiet ongoing notification
  * with a timer and "End call". Telecom plays the ringtone, so neither channel makes a sound.
  */
-class CallNotifications(private val context: Context) {
+class CallNotifications(
+    private val context: Context,
+    /** Ask the phone to show the call as its own status bar chip (Settings > Call island). */
+    private val chip: () -> Boolean = { false },
+) {
     private val manager = context.getSystemService(NotificationManager::class.java)
     private var posted: Triple<CallSnapshot.Phase, CallParty, Boolean>? = null
 
@@ -68,7 +73,15 @@ class CallNotifications(private val context: Context) {
         val key = Triple(phase, call.party, call.video.on)
         if (key == posted) return
         posted = key
-        manager.notify(ID, if (phase == CallSnapshot.Phase.Ringing) incoming(call.party, call.video.on) else ongoing(call, phase))
+        if (phase == CallSnapshot.Phase.Ringing) return manager.notify(ID, incoming(call.party, call.video.on))
+        val chip = chip() && canRingThrough()
+        try {
+            manager.notify(ID, ongoing(call, phase, chip))
+        } catch (e: IllegalArgumentException) {
+            // This phone doesn't take the call style here: the plain notification always works.
+            if (!chip) throw e
+            manager.notify(ID, ongoing(call, phase, chip = false))
+        }
     }
 
     fun cancel() {
@@ -104,12 +117,13 @@ class CallNotifications(private val context: Context) {
             .build()
     }
 
-    private fun ongoing(call: CallSnapshot, phase: CallSnapshot.Phase): Notification {
+    private fun ongoing(call: CallSnapshot, phase: CallSnapshot.Phase, chip: Boolean): Notification {
         val status = when (phase) {
             CallSnapshot.Phase.Dialing -> R.string.call_status_calling
             CallSnapshot.Phase.Holding -> R.string.call_status_on_hold
             else -> R.string.call_status_active
         }
+        val hangUp = broadcast(CallActionReceiver.HANG_UP, 3)
         val builder = Notification.Builder(context, CHANNEL_ONGOING)
             .setSmallIcon(R.drawable.ic_phone)
             .setContentTitle(title(call.party))
@@ -124,13 +138,17 @@ class CallNotifications(private val context: Context) {
             .setOngoing(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
-            .addAction(
-                Notification.Action.Builder(
-                    Icon.createWithResource(context, R.drawable.ic_call_end),
-                    context.getString(R.string.call_end),
-                    broadcast(CallActionReceiver.HANG_UP, 3),
-                ).build(),
+        if (chip) {
+            // Android draws the chip for a call-style notification. It accepts that style only from a
+            // foreground service or with a full-screen intent, which this quiet channel never launches.
+            builder.setStyle(Notification.CallStyle.forOngoingCall(Person.Builder().setName(title(call.party)).setImportant(true).build(), hangUp))
+                .setFullScreenIntent(openCall(), false)
+                .addExtras(Bundle().apply { putBoolean(EXTRA_PROMOTE, true) })
+        } else {
+            builder.addAction(
+                Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_call_end), context.getString(R.string.call_end), hangUp).build(),
             )
+        }
         if (call.connectedAt > 0) {
             // The chronometer counts from a wall-clock time.
             builder.setUsesChronometer(true).setShowWhen(true)
@@ -151,6 +169,8 @@ class CallNotifications(private val context: Context) {
 
     private companion object {
         const val ID = 1
+        /** Notification.EXTRA_REQUEST_PROMOTED_ONGOING (Android 16: a "Live Update"); ignored by older versions. */
+        const val EXTRA_PROMOTE = "android.requestPromotedOngoing"
         const val CHANNEL_INCOMING = "calls_incoming"
         const val CHANNEL_ONGOING = "calls_ongoing"
     }

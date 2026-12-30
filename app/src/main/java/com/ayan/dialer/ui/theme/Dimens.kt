@@ -68,6 +68,19 @@ object Dimens {
     val PillMinWidth = 142.dp
     val VideoPreview = 104.dp
 
+    // Call island: a narrow drop, the camera hole in its top and the timer below the status bar, so it
+    // meets no icon on either side. Taps count to a little below it (the bar keeps the touches on itself).
+    val IslandHole = 30.dp
+    val IslandWidth = 48.dp
+    val IslandBelowBar = 20.dp
+    /** Corners: small enough that the timer fits between them, then the opened card's. */
+    val IslandCorner = 16.dp
+    val IslandCardCorner = 28.dp
+    val IslandTop = 2.dp
+    val IslandTouchBelow = 28.dp
+    val IslandMargin = 12.dp
+    val IslandMaxWidth = 420.dp
+
     // Touch targets: at least 48 dp even where the drawing is smaller.
     val MinTouch = 48.dp
 }

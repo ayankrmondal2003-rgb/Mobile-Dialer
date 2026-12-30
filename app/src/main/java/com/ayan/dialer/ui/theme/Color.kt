@@ -49,6 +49,9 @@ object DialerColors {
     val MessageButtonFill = Color(0x1F7DB0FF)
     val MessageButtonBorder = Color(0x757DB0FF)
 
+    // Call island (not in Figma): black, so it joins the camera hole.
+    val Island = Color(0xFF000000)
+
     // Avatar initials: three tints over a shared dark base.
     val AvatarBase = Color(0xFF24282A)
     val AvatarTeal = Color(0xFF334745)

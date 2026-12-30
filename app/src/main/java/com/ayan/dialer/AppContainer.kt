@@ -24,6 +24,7 @@ import com.ayan.dialer.data.android.Sims
 import com.ayan.dialer.data.itemsOrEmpty
 import com.ayan.dialer.domain.SimPreference
 import com.ayan.dialer.recorder.CallRecorder
+import com.ayan.dialer.ui.island.CallIsland
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +71,9 @@ class AppContainer(context: Context) {
     /** Where the call screens' buttons go: the real calls, or the pretend one in debug builds. */
     val callActions: CallActions = CallActionsRouter({ inCall }, sampleCalls.takeIf { BuildConfig.DEBUG })
 
+    /** The pill around the camera hole during a call (Settings > Call island). */
+    val island = CallIsland(context, callState.state, prefs.settings, callActions, appScope)
+
     /** An ACTION_DIAL the app was opened with, waiting for the dialpad to show it. */
     val pendingDial = MutableStateFlow<DialRequest?>(null)
 
@@ -89,6 +93,7 @@ class AppContainer(context: Context) {
     }
 
     init {
+        island.start()
         // A recording never outlives its call.
         appScope.launch {
             callState.state.collect { if (it is CallState.Idle || it is CallState.Ended) recorder.stop() }

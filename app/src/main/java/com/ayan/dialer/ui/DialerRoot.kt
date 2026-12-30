@@ -74,8 +74,13 @@ import com.ayan.dialer.call.EndReason
 import com.ayan.dialer.call.party
 import com.ayan.dialer.data.AppPermissions
 import com.ayan.dialer.data.AppPrefs
+import com.ayan.dialer.data.IslandStyle
 import com.ayan.dialer.system.SystemApps
 import com.ayan.dialer.ui.call.CallActivity
+import com.ayan.dialer.ui.island.CallIsland
+import com.ayan.dialer.call.IslandRule
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import com.ayan.dialer.ui.components.Backdrop
 import com.ayan.dialer.ui.components.DIcon
 import com.ayan.dialer.ui.components.DText
@@ -138,6 +143,7 @@ fun DialerRoot(container: AppContainer) {
     var setupJustDone by remember { mutableStateOf(false) }
     val setupDone = setupSeen >= AppPrefs.SETUP_VERSION
     var roleHeld by remember { mutableStateOf(DialerRole.isHeld(context)) }
+    var canOverlay by remember { mutableStateOf(CallIsland.isAllowed(context)) }
     val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         roleHeld = DialerRole.isHeld(context)
         // The role usually grants the call permission too; ask only if it didn't.
@@ -146,6 +152,7 @@ fun DialerRoot(container: AppContainer) {
     // The default phone app can be changed in Settings while Dialer is in the background.
     LifecycleResumeEffect(Unit) {
         roleHeld = DialerRole.isHeld(context)
+        canOverlay = CallIsland.isAllowed(context)
         onPauseOrDispose { }
     }
 
@@ -227,7 +234,10 @@ fun DialerRoot(container: AppContainer) {
         Backdrop(light) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 val party = callState.party
-                val live = if (party != null && callState !is CallState.Ended) party to callState else null
+                // The call island does the same job, when it is on.
+                val island = settings.island == IslandStyle.Pill && canOverlay && IslandRule.shows(callState) &&
+                    LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE
+                val live = if (party != null && callState !is CallState.Ended && !island) party to callState else null
                 // Keeps what it said while it folds away.
                 var lastLive by remember { mutableStateOf(live) }
                 if (live != null) lastLive = live
@@ -308,6 +318,7 @@ fun DialerRoot(container: AppContainer) {
                                 page = SettingsPage.valueOf(entry.arguments?.getString("page") ?: SettingsPage.Main.name),
                                 settings = settings,
                                 isDefaultPhoneApp = roleHeld,
+                                canOverlay = canOverlay,
                                 onChange = prefs::update,
                                 onBack = nav::popBackStack,
                                 links = SettingsLinks(
@@ -319,6 +330,8 @@ fun DialerRoot(container: AppContainer) {
                                     phoneSounds = { open(SystemApps.soundSettingsIntent()) },
                                     defaultApp = { open(SystemApps.defaultAppsIntent()) },
                                     recordings = { context.startActivity(RecordingsActivity.intent(context)) },
+                                    overlay = { open(SystemApps.overlayIntent(context)) },
+                                    appInfo = { open(SystemApps.appInfoIntent(context)) },
                                 ),
                             )
                         }

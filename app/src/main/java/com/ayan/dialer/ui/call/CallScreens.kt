@@ -4,6 +4,7 @@ import com.ayan.dialer.ui.components.AnswerSlider
 import com.ayan.dialer.ui.components.ConfirmButton
 import com.ayan.dialer.call.VideoRequest
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawBehind
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ayan.dialer.R
 import com.ayan.dialer.call.AudioRoute
+import com.ayan.dialer.call.AudioSnapshot
 import com.ayan.dialer.call.CallParty
 import com.ayan.dialer.call.CallReducer
 import com.ayan.dialer.call.CallState
@@ -396,7 +398,11 @@ fun OutgoingCallScreen(
     onChooseSim: (String) -> Unit = {},
     sim: String? = null,
     video: Boolean = false,
+    audio: AudioSnapshot = AudioSnapshot(),
+    onMute: () -> Unit = {},
+    onRoute: (AudioRoute) -> Unit = {},
 ) {
+    var routesOpen by rememberSaveable { mutableStateOf(false) }
     CallLayout(
         topPadding = 45.dp, spacing = 12.dp,
         above = {
@@ -429,6 +435,17 @@ fun OutgoingCallScreen(
         } else if (sim != null) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SimLine(sim) }
             Spacer(Modifier.height(12.dp))
+        }
+        if (simChoices.isEmpty()) {
+            val reduced = LocalReducedMotion.current
+            AnimatedVisibility(routesOpen && audio.routes.size > 2, enter = Motion.unfold(reduced), exit = Motion.fold(reduced)) {
+                RouteChoices(audio) { onRoute(it); routesOpen = false }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MuteControl(audio, onMute, Modifier.weight(1f))
+                SpeakerControl(audio, onRoute, { routesOpen = !routesOpen }, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(16.dp))
         }
         EndCall(onEnd)
     }
@@ -515,19 +532,51 @@ internal fun routeLabel(route: AudioRoute) = stringResource(
     },
 )
 
+@Composable
+private fun MuteControl(audio: AudioSnapshot, onMute: () -> Unit, modifier: Modifier) = CallControl(
+    stringResource(R.string.call_mute), R.drawable.ic_mic_off, onMute, modifier,
+    audio.muted, stringResource(R.string.toggle_on), stringResource(R.string.toggle_off),
+)
+
+/** Speaker on or off; with a headset or Bluetooth there are more than two places for the sound, so it opens a choice. */
+@Composable
+private fun SpeakerControl(audio: AudioSnapshot, onRoute: (AudioRoute) -> Unit, onChoose: () -> Unit, modifier: Modifier) {
+    val on = stringResource(R.string.toggle_on)
+    val off = stringResource(R.string.toggle_off)
+    if (audio.routes.size > 2) {
+        CallControl(routeLabel(audio.route), R.drawable.ic_speaker, onChoose, modifier, audio.route == AudioRoute.Speaker || audio.route == AudioRoute.Bluetooth, on, off)
+    } else {
+        val speaker = audio.route == AudioRoute.Speaker
+        val quiet = audio.routes.firstOrNull { it != AudioRoute.Speaker } ?: AudioRoute.Earpiece
+        CallControl(stringResource(R.string.call_speaker), R.drawable.ic_speaker, { onRoute(if (speaker) quiet else AudioRoute.Speaker) }, modifier, speaker, on, off)
+    }
+}
+
+@Composable
+private fun RouteChoices(audio: AudioSnapshot, onRoute: (AudioRoute) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AudioRoute.entries.filter { it in audio.routes }.forEach { route ->
+            CallControl(
+                routeLabel(route), if (route == AudioRoute.Earpiece) R.drawable.ic_phone else R.drawable.ic_speaker,
+                { onRoute(route) }, Modifier.weight(1f), route == audio.route,
+                stringResource(R.string.state_selected), "",
+            )
+        }
+    }
+}
+
 private enum class Panel { None, Routes, More }
 
 @Composable
 private fun ActiveCall(call: CallState.Active, timer: String, handlers: ActiveHandlers, recording: RecordingUi?, onRecording: (() -> Unit)?) {
     val on = stringResource(R.string.toggle_on)
     val off = stringResource(R.string.toggle_off)
-    // With a headset or Bluetooth there are more than two places for the sound: Speaker opens a choice.
-    val picker = call.routes.size > 2
+    val audio = AudioSnapshot(call.muted, call.route, call.routes)
     val canSave = call.party.name == null && call.party.number.isNotBlank() && handlers.save != null
     val canVideo = call.video.canStart && call.video.request == VideoRequest.None && handlers.video != null
     val hasMore = call.party.number.isNotBlank() && (handlers.message != null || canSave || canVideo)
     var panel by rememberSaveable { mutableStateOf(Panel.None) }
-    if (panel == Panel.Routes && !picker) panel = Panel.None
+    if (panel == Panel.Routes && call.routes.size <= 2) panel = Panel.None
     val reduced = LocalReducedMotion.current
     CallLayout(
         topPadding = 32.dp, spacing = 12.dp,
@@ -552,15 +601,7 @@ private fun ActiveCall(call: CallState.Active, timer: String, handlers: ActiveHa
             Column {
                 AnimatedContent(panel, Modifier.fillMaxWidth(), transitionSpec = { Motion.panel(targetState != Panel.None, reduced) }, label = "panel") { shown ->
                     when (shown) {
-                        Panel.Routes -> Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AudioRoute.entries.filter { it in call.routes }.forEach { route ->
-                                CallControl(
-                                    routeLabel(route), if (route == AudioRoute.Earpiece) R.drawable.ic_phone else R.drawable.ic_speaker,
-                                    { handlers.route(route); panel = Panel.None }, Modifier.weight(1f), route == call.route,
-                                    stringResource(R.string.state_selected), "",
-                                )
-                            }
-                        }
+                        Panel.Routes -> RouteChoices(audio) { handlers.route(it); panel = Panel.None }
                         Panel.More -> Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (canVideo) {
                                 CallControl(stringResource(R.string.call_video_start), R.drawable.ic_video, { panel = Panel.None; handlers.video.start() }, Modifier.weight(1f))
@@ -576,21 +617,9 @@ private fun ActiveCall(call: CallState.Active, timer: String, handlers: ActiveHa
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CallControl(stringResource(R.string.call_mute), R.drawable.ic_mic_off, handlers.mute, Modifier.weight(1f), call.muted, on, off)
+                    MuteControl(audio, handlers.mute, Modifier.weight(1f))
                     CallControl(stringResource(R.string.call_keypad), R.drawable.ic_keypad, { handlers.keypad(true) }, Modifier.weight(1f))
-                    if (picker) {
-                        CallControl(
-                            routeLabel(call.route), R.drawable.ic_speaker,
-                            { panel = if (panel == Panel.Routes) Panel.None else Panel.Routes }, Modifier.weight(1f),
-                            call.route == AudioRoute.Speaker || call.route == AudioRoute.Bluetooth, on, off,
-                        )
-                    } else {
-                        val quiet = call.routes.firstOrNull { it != AudioRoute.Speaker } ?: AudioRoute.Earpiece
-                        CallControl(
-                            stringResource(R.string.call_speaker), R.drawable.ic_speaker,
-                            { handlers.route(if (call.speaker) quiet else AudioRoute.Speaker) }, Modifier.weight(1f), call.speaker, on, off,
-                        )
-                    }
+                    SpeakerControl(audio, handlers.route, { panel = if (panel == Panel.Routes) Panel.None else Panel.Routes }, Modifier.weight(1f))
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

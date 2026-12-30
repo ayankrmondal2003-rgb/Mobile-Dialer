@@ -48,6 +48,7 @@ import com.ayan.dialer.MainActivity
 import com.ayan.dialer.R
 import com.ayan.dialer.call.CallActions
 import com.ayan.dialer.call.CallState
+import com.ayan.dialer.call.audio
 import com.ayan.dialer.call.isEmergency
 import com.ayan.dialer.call.screenOffWhenCovered
 import com.ayan.dialer.recorder.CallRecorder
@@ -180,8 +181,14 @@ class CallActivity : ComponentActivity() {
         if (intent?.action == ACTION_ANSWER) container.callActions.answer()
     }
 
+    override fun onStart() {
+        super.onStart()
+        container.island.callScreenShowing.value = true
+    }
+
     // The camera is only used while this screen shows.
     override fun onStop() {
+        if (!isChangingConfigurations) container.island.callScreenShowing.value = false
         if (!isChangingConfigurations) container.callActions.videoScreen(false, 0)
         super.onStop()
     }
@@ -331,7 +338,11 @@ fun CallRoot(
                         tapToAnswer = tapToAnswer,
                     )
                 }
-                is CallState.Dialing -> OutgoingCallScreen(s.party, actions::hangUp, s.simChoices, actions::chooseSim, s.sim, s.video)
+                is CallState.Dialing -> OutgoingCallScreen(
+                    s.party, actions::hangUp, s.simChoices, actions::chooseSim, s.sim, s.video,
+                    // While the screen still glows green the call is already active: show its sound, not the old one.
+                    shown.audio ?: s.audio, actions::toggleMute, actions::setRoute,
+                )
                 is CallState.Active -> {
                     val number = s.party.number
                     ActiveCallScreen(

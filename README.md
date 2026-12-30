@@ -6,7 +6,7 @@ internet permission**, no ads and no analytics.
 
 | | |
 |---|---|
-| Version | 0.14.0 |
+| Version | 0.15.3 |
 | Package | `com.ayan.dialer` |
 | Android | 13 or newer (`minSdk 33`, `targetSdk 37`) |
 | Built with | Kotlin, Jetpack Compose, coroutines and `StateFlow`, Navigation Compose |
@@ -27,7 +27,7 @@ Every person and number shown is made up.
 
 | Incoming call | Unknown caller | Calling | Active call |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/incoming.png" width="200" alt="Incoming call with the slide to answer bar"> | <img src="docs/screenshots/unknown.png" width="200" alt="Incoming call from an unknown number with Block and Save"> | <img src="docs/screenshots/calling.png" width="200" alt="Outgoing call"> | <img src="docs/screenshots/rec_ready.png" width="200" alt="Active call with the recording row and call controls"> |
+| <img src="docs/screenshots/incoming.png" width="200" alt="Incoming call with the slide to answer bar"> | <img src="docs/screenshots/unknown.png" width="200" alt="Incoming call from an unknown number with Block and Save"> | <img src="docs/screenshots/calling.png" width="200" alt="Outgoing call with Mute and Speaker"> | <img src="docs/screenshots/rec_ready.png" width="200" alt="Active call with the recording row and call controls"> |
 
 | Settings | Display options | Caller ID announcement | Call recording |
 |:---:|:---:|:---:|:---:|
@@ -48,9 +48,11 @@ Every person and number shown is made up.
 
 **Calls**
 - Slide to answer or decline, so an accidental touch does nothing. Single tap is available in Settings.
+- Mute and speaker work from the moment you call, before the other side picks up.
 - Quick replies, silence, block, hold, mute, keypad, audio output, second call, swap and merge.
 - Caller names sent by the network (CNAP), marked "Name from network".
 - Operator video calls (ViLTE), where the SIM and network support them.
+- Call island: shows a call at the top of the screen over other apps. Either Dialer's narrow drop at the front camera (tap the timer for the call, hold for Mute, Speaker and End call) or the phone's own status bar chip. Off until you choose one in Settings.
 - Pocket mode: the screen turns off while it's covered. A buzz marks the start and end of a call.
 
 **Call recording** (full version only)
@@ -63,7 +65,7 @@ Every person and number shown is made up.
 |---|---|---|
 | Call Assist | Caller ID, Call recording | In Dialer |
 | General | Accessibility, Blocked numbers, Calling accounts, Voicemail | The phone's own settings pages |
-| General | Display options, Incoming call gesture, Sounds and vibration | In Dialer |
+| General | Display options, Call island, Incoming call gesture, Sounds and vibration | In Dialer |
 | Advanced | Caller ID announcement, Flip to silence | In Dialer |
 | About | Default phone app, Version | Android settings, Dialer |
 
@@ -237,6 +239,7 @@ reads nothing on the screen.
 | Phone, phone state | Place calls and know which SIMs can call |
 | Notifications, full-screen notifications | Show incoming calls, also when locked |
 | Wake lock, vibrate | Screen off near your ear, call buzz |
+| Display over other apps | Dialer's own island only, allowed by you in Android settings |
 | Camera | Operator video calls only, asked the first time |
 | Microphone, foreground service | Call recording, full version only |
 

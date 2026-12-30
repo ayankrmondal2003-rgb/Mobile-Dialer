@@ -44,8 +44,9 @@ class CallReducerTest {
         val active = run(CallEvent.Dial(meera), CallEvent.Connected(1), CallEvent.ToggleMute, CallEvent.ToggleSpeaker)
         assertEquals(CallState.Active(meera, 1, muted = true, route = AudioRoute.Speaker), active)
         assertEquals(CallState.Active(meera, 1, muted = false, route = AudioRoute.Speaker), reduce(active, CallEvent.ToggleMute))
-        val dialing = run(CallEvent.Dial(meera))
-        assertSame(dialing, reduce(dialing, CallEvent.ToggleMute))
+        // Not while it rings. While calling they do work: DialingAudioTest.
+        val ringing = run(CallEvent.IncomingRinging(meera))
+        assertSame(ringing, reduce(ringing, CallEvent.ToggleMute))
     }
 
     @Test fun secondCallIsIgnoredWhileBusy() {

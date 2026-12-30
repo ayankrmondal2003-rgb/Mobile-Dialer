@@ -15,6 +15,7 @@ import com.ayan.dialer.BuildConfig
 import com.ayan.dialer.R
 import com.ayan.dialer.data.Announce
 import com.ayan.dialer.data.AppSettings
+import com.ayan.dialer.data.IslandStyle
 import com.ayan.dialer.ui.components.BackHeader
 import com.ayan.dialer.ui.components.ChoiceCard
 import com.ayan.dialer.ui.components.DText
@@ -36,6 +37,7 @@ enum class SettingsPage(val title: Int) {
     Sounds(R.string.settings_sounds),
     Announcement(R.string.settings_announce),
     Flip(R.string.settings_flip),
+    Island(R.string.settings_island),
 }
 
 /** What Settings hands to the phone's own settings, or to other screens of the app. */
@@ -48,6 +50,8 @@ class SettingsLinks(
     val phoneSounds: () -> Unit,
     val defaultApp: () -> Unit,
     val recordings: () -> Unit,
+    val overlay: () -> Unit = {},
+    val appInfo: () -> Unit = {},
 )
 
 @Composable
@@ -60,6 +64,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     canRecord: Boolean = BuildConfig.RECORDING,
+    /** Android allows "Display over other apps", which the call island needs. */
+    canOverlay: Boolean = true,
 ) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -68,7 +74,7 @@ fun SettingsScreen(
     ) {
         BackHeader(stringResource(page.title), onBack, Modifier.padding(bottom = 8.dp))
         when (page) {
-            SettingsPage.Main -> Main(settings, isDefaultPhoneApp, links, canRecord)
+            SettingsPage.Main -> Main(settings, isDefaultPhoneApp, links, canRecord, canOverlay)
             SettingsPage.CallerId -> {
                 ToggleCard(stringResource(R.string.settings_network_names), stringResource(R.string.settings_network_names_body), settings.networkNames) {
                     onChange(settings.copy(networkNames = it))
@@ -101,12 +107,13 @@ fun SettingsScreen(
             SettingsPage.Flip -> ToggleCard(stringResource(R.string.settings_flip), stringResource(R.string.settings_flip_body), settings.flipToSilence) {
                 onChange(settings.copy(flipToSilence = it))
             }
+            SettingsPage.Island -> Island(settings, canOverlay, onChange, links)
         }
     }
 }
 
 @Composable
-private fun Main(settings: AppSettings, isDefaultPhoneApp: Boolean, links: SettingsLinks, canRecord: Boolean) {
+private fun Main(settings: AppSettings, isDefaultPhoneApp: Boolean, links: SettingsLinks, canRecord: Boolean, canOverlay: Boolean) {
     val onOff = @Composable { on: Boolean -> stringResource(if (on) R.string.toggle_on else R.string.toggle_off) }
     SectionLabel(stringResource(R.string.settings_call_assist))
     SettingsCard {
@@ -120,6 +127,7 @@ private fun Main(settings: AppSettings, isDefaultPhoneApp: Boolean, links: Setti
         if (isDefaultPhoneApp) SettingRow(R.drawable.ic_block, stringResource(R.string.details_blocked_numbers), onClick = links.blockedNumbers)
         SettingRow(R.drawable.ic_sim, stringResource(R.string.settings_accounts), onClick = links.callingAccounts)
         SettingRow(R.drawable.ic_display, stringResource(R.string.settings_display)) { links.page(SettingsPage.Display) }
+        SettingRow(R.drawable.ic_island, stringResource(R.string.settings_island), islandLabel(settings.island.takeIf { it != IslandStyle.Pill || canOverlay } ?: IslandStyle.Off)) { links.page(SettingsPage.Island) }
         SettingRow(
             R.drawable.ic_gesture, stringResource(R.string.settings_gesture),
             stringResource(if (settings.tapToAnswer) R.string.settings_gesture_tap else R.string.settings_gesture_slide),
@@ -143,6 +151,27 @@ private fun Main(settings: AppSettings, isDefaultPhoneApp: Boolean, links: Setti
 }
 
 @Composable
+private fun Island(settings: AppSettings, canOverlay: Boolean, onChange: (AppSettings) -> Unit, links: SettingsLinks) {
+    Note(stringResource(R.string.settings_island_body))
+    ChoiceCard(IslandStyle.entries.map { it to islandLabel(it) }, settings.island) {
+        onChange(settings.copy(island = it))
+        if (it == IslandStyle.Pill && !canOverlay) links.overlay()
+    }
+    if (settings.island == IslandStyle.Pill && !canOverlay) {
+        Note(stringResource(R.string.settings_island_allow))
+        SettingsCard {
+            SettingRow(R.drawable.ic_island, stringResource(R.string.settings_island_overlay), onClick = links.overlay)
+            SettingRow(R.drawable.ic_info, stringResource(R.string.settings_island_app_info), stringResource(R.string.settings_island_app_info_body), links.appInfo)
+        }
+    }
+    when (settings.island) {
+        IslandStyle.Off -> Unit
+        IslandStyle.Pill -> Note(stringResource(R.string.settings_island_note))
+        IslandStyle.Chip -> Note(stringResource(R.string.settings_island_chip_note))
+    }
+}
+
+@Composable
 private fun Display(settings: AppSettings, onChange: (AppSettings) -> Unit) {
     val first = stringResource(R.string.settings_first_name)
     val last = stringResource(R.string.settings_last_name)
@@ -158,6 +187,15 @@ private fun Display(settings: AppSettings, onChange: (AppSettings) -> Unit) {
     ) { onChange(settings.copy(lastNameFirst = it)) }
     Note(stringResource(R.string.settings_names_note))
 }
+
+@Composable
+private fun islandLabel(style: IslandStyle) = stringResource(
+    when (style) {
+        IslandStyle.Off -> R.string.toggle_off
+        IslandStyle.Pill -> R.string.settings_island_pill
+        IslandStyle.Chip -> R.string.settings_island_chip
+    },
+)
 
 @Composable
 private fun announceLabel(mode: Announce) = stringResource(

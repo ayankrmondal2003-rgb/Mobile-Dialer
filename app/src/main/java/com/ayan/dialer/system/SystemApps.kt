@@ -41,6 +41,9 @@ object SystemApps {
     fun callingAccountsIntent() = Intent(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS)
     fun voicemailIntent() = Intent(TelephonyManager.ACTION_CONFIGURE_VOICEMAIL)
     fun soundSettingsIntent() = Intent(Settings.ACTION_SOUND_SETTINGS)
+    /** "Display over other apps" for this app, and its App info page (where Android 15+ lifts "restricted settings"). */
+    fun overlayIntent(context: Context) = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
+    fun appInfoIntent(context: Context) = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
     fun defaultAppsIntent() = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
 
     fun open(context: Context, intent: Intent?): Boolean {

@@ -1,6 +1,7 @@
 package com.ayan.dialer.call
 
 import com.ayan.dialer.data.Announce
+import com.ayan.dialer.data.IslandStyle
 import android.view.Surface
 import android.Manifest
 import android.annotation.SuppressLint
@@ -83,7 +84,7 @@ class DialerInCallService : InCallService(), CallActions {
 
     override fun onCreate() {
         super.onCreate()
-        notifications = CallNotifications(this)
+        notifications = CallNotifications(this) { container.prefs.settings.value.island == IslandStyle.Chip }
         flip = FlipToSilence(this, ::silence)
         announcer = CallAnnouncer(this)
     }

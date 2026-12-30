@@ -15,6 +15,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The call island around the camera hole. Off until the owner turns it on in Settings and allows it. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Android 16: the phone's own call chip ("Live Update"), if chosen in Settings. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- A short buzz when a call connects or ends. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Operator video calls: the phone's calling system uses the camera on this app's behalf. Asked

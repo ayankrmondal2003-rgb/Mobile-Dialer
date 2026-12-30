@@ -81,6 +81,7 @@ app/src/main/java/com/ayan/dialer/
   ui/components/             shared components (see below)
   ui/<feature>/              <Feature>Screen.kt (stateless) + <Feature>ViewModel.kt
   ui/settings/               Settings and its pages
+  ui/island/                 the call island over other apps (CallIsland window, IslandContent)
   ui/recordings/             "Call recording" screen (setup + all recordings), RecordingRow, RecordingPlayer
 app/src/test/java/...        JUnit tests for domain/ and call/
 recorder/                    :recorder library (call recording, kept separate so it is easy to remove):
@@ -129,6 +130,19 @@ app/src/debug/...            DesignPreviewActivity: screen gallery with sample d
   "Flip to silence" (`FlipRule`, unit-tested; sensor on only while ringing) and "Caller ID announcement"
   (`CallAnnouncer`: offline voices only, silent with the ringer off or DND) run in `DialerInCallService` and need
   the default-phone-app role. The Contacts order and name format are `NameOrder` (unit-tested).
+- **Call island (0.15.0, two styles since 0.15.1, owner's request):** `AppSettings.island` = Off (default) / Pill / Chip.
+  An app can't move the status bar's icons; only the system can, which is why there are two.
+  **Pill:** `ui/island/CallIsland.kt` (one overlay window, app-scoped, in `AppContainer`) + `IslandContent.kt` (pill and
+  card) + `call/IslandRule.kt` (pure, unit-tested). Needs `SYSTEM_ALERT_WINDOW`, allowed by the owner. A narrow drop (48 dp):
+  hole in its top, timer below the status bar. Not beside the hole: notification and network icons reach it (seen on the OnePlus). Tap = call screen, hold = card with Mute, Speaker, End call. Shows while
+  dialling or on a call, in portrait, when `CallActivity` isn't showing; never while ringing. It shows the timer, never a
+  name. The status bar is drawn above it and keeps its own touches, so its window reaches 28 dp below the bar for taps.
+  When on, it replaces "Return to call". Android's Settings hides all overlays: test over another app (Calculator).
+  uiautomator can't see it: tap by position. Android 15+ needs "Allow restricted settings" for a sideloaded app.
+  **Chip:** the ongoing notification becomes `CallStyle.forOngoingCall` + a promoted "Live Update" request (Android 16), and
+  the phone draws the chip and moves its icons (seen on the F62). That style needs a full-screen intent (or a foreground
+  service); the quiet channel never launches it. Try it without a call: `DesignPreviewActivity --es screen chip`, then
+  Home; `chip_off` removes it.
 - **Slide to answer (0.13.0, owner's request):** `AnswerSlider` replaced the incoming Decline and Answer
   buttons: right answers, left declines, only from the handle and past `SlideRule.TRIGGER` (unit-tested);
   a tap only nudges. TalkBack gets two ordinary buttons. "Answer with video" is a choice the slide then uses;
@@ -171,7 +185,7 @@ December 2026). Frames are 384 × 853 (the phone's size in dp):
 | 14:44 | Contacts (favourites, swipe guide; letters are headings above each group, not Figma's side index) | `ui/contacts/ContactsScreen.kt` |
 | 14:47 | Contact details (+ "Number details" for unsaved numbers from Recents) | `ui/details/ContactDetailsScreen.kt` (Edit/Save, SIM choice 14:674 with 2+ SIMs, Block when default dialer) |
 | 14:50 / 14:53 | Incoming, known (photo) / unknown | `ui/call/CallScreens.kt` → `IncomingCallScreen` |
-| 14:56 | Calling | `OutgoingCallScreen` |
+| 14:56 | Calling | `OutgoingCallScreen` (+ Mute and Speaker, owner's request, 0.15.3: `CallState.Dialing.audio`) |
 | 14:59 / 14:62 | Active call / in-call keypad | `ActiveCallScreen` (`showKeypad`) |
 | 14:65 / 14:68 | Recents empty / Contacts empty | `EmptyState` in those screens, `Light.Empty` |
 | 14:1871 | Swipe row states | `ContactRow` |
@@ -206,8 +220,8 @@ components to map. The tokens in `ui/theme/` mirror those variables and are the 
    the **debug-only** `DesignPreviewActivity` (made-up people) for screens that would otherwise show
    real data: `adb shell am start -n com.ayan.dialer/.DesignPreviewActivity --es screen recents`
    (`recents`, `recents_empty`, `recents_off`, `contacts`, `contacts_empty`, `details`, `number`, `setup`,
-   `dialpad`, `settings`, `settings_callerid|display|gesture|sounds|announcement|flip`, `incoming_tap`, `incoming`, `network`, `network_active`, `video`, `video_asked`, `video_incoming`, `connected`, `waiting`, `private`, `sim`, `routes`, `held`, `merge`, `conference`,
-   `calling`, `unknown`, `rec_ready`, `rec_on`, `rec_setup`, `recordings`, `rec_keep`, `recorded`). Call screens: long-press the "Keypad" title in a debug build.
+   `dialpad`, `settings`, `settings_callerid|display|island|gesture|sounds|announcement|flip`, `incoming_tap`, `incoming`, `network`, `network_active`, `video`, `video_asked`, `video_incoming`, `connected`, `waiting`, `private`, `sim`, `routes`, `held`, `merge`, `conference`,
+   `calling`, `calling_routes`, `dial`, `unknown`, `rec_ready`, `rec_on`, `rec_setup`, `recordings`, `rec_keep`, `recorded`). Call screens: long-press the "Keypad" title in a debug build.
 
 ### Translating the design
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pill with a camera hole. Drawn for this app in the style of the Figma icons; stroked white and tinted where used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7.5,7.5H16.5A4.5,4.5 0 0 1 16.5,16.5H7.5A4.5,4.5 0 0 1 7.5,7.5ZM12,10.5A1.5,1.5 0 1 1 12,13.5A1.5,1.5 0 1 1 12,10.5"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+</vector>

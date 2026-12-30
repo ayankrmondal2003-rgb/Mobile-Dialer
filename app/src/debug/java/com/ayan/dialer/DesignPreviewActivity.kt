@@ -1,6 +1,9 @@
 package com.ayan.dialer
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -33,12 +36,16 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.ayan.dialer.call.AudioRoute
+import com.ayan.dialer.call.AudioSnapshot
 import com.ayan.dialer.call.CallParty
 import com.ayan.dialer.call.CallState
+import com.ayan.dialer.call.CallStateHolder
+import com.ayan.dialer.call.SampleCallDriver
 import com.ayan.dialer.call.SimChoice
 import com.ayan.dialer.data.android.Sim
 import com.ayan.dialer.ui.call.ActiveCallScreen
 import com.ayan.dialer.ui.call.ActiveHandlers
+import com.ayan.dialer.ui.call.CallRoot
 import com.ayan.dialer.ui.call.RecordingUi
 import com.ayan.dialer.ui.recordings.KeepChoice
 import com.ayan.dialer.ui.recordings.RecordingItem
@@ -57,6 +64,8 @@ import com.ayan.dialer.ui.components.Backdrop
 import com.ayan.dialer.ui.components.Light
 import com.ayan.dialer.ui.components.TabBar
 import com.ayan.dialer.ui.components.TabItem
+import com.ayan.dialer.call.CallNotifications
+import com.ayan.dialer.call.CallSnapshot
 import com.ayan.dialer.ui.contacts.ContactsScreen
 import com.ayan.dialer.ui.contacts.ContactsUiState
 import com.ayan.dialer.ui.details.ContactDetailsScreen
@@ -84,6 +93,10 @@ class DesignPreviewActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced = false
         super.onCreate(savedInstanceState)
         val screen = intent.getStringExtra("screen") ?: "recents"
+        // The phone's own call chip, for a pretend call: press Home to see it. "chip_off" removes it.
+        val notifications = CallNotifications(this) { true }
+        if (screen == "chip") notifications.show(CallSnapshot(MeeraParty, CallSnapshot.Phase.Active, SystemClock.elapsedRealtime() - 41_000))
+        if (screen == "chip_off") notifications.cancel()
         setContent { DialerTheme { Preview(screen) } }
     }
 }
@@ -107,7 +120,7 @@ private fun Preview(screen: String) {
                 modifier = Modifier.padding(bottom = bar), onSettings = {},
             )
         }
-        "settings", "settings_callerid", "settings_display", "settings_gesture", "settings_sounds", "settings_announcement", "settings_flip" -> Backdrop(Light.Tabs) {
+        "settings", "settings_callerid", "settings_display", "settings_gesture", "settings_sounds", "settings_announcement", "settings_flip", "settings_island" -> Backdrop(Light.Tabs) {
             var set by remember { mutableStateOf(AppSettings()) }
             var page by remember { mutableStateOf(SettingsPage.entries.firstOrNull { "settings_${it.name.lowercase()}" == screen } ?: SettingsPage.Main) }
             SettingsScreen(
@@ -160,7 +173,19 @@ private fun Preview(screen: String) {
         "setup" -> Backdrop(Light.Tabs) {
             SetupScreen(PermissionStatus.Granted, PermissionStatus.Granted, PermissionStatus.CanAsk, RoleStep.CanSet, {}, {}, {}, {}, {}, update = true)
         }
-        "calling" -> Backdrop(Light.Calling) { OutgoingCallScreen(MeeraParty, {}, sim = "SIM 1") }
+        // calling_routes: with a headset and Bluetooth, Speaker opens a choice.
+        "calling", "calling_routes" -> Backdrop(Light.Calling) {
+            var audio by remember { mutableStateOf(AudioSnapshot(routes = if (screen == "calling") AudioSnapshot().routes else AudioRoute.entries.toSet())) }
+            OutgoingCallScreen(MeeraParty, {}, sim = "SIM 1", audio = audio, onMute = { audio = audio.copy(muted = !audio.muted) }, onRoute = { audio = audio.copy(route = it) })
+        }
+        // A whole pretend call through the real call screens: calls, then connects after 3 seconds.
+        "dial" -> {
+            val scope = rememberCoroutineScope()
+            val holder = remember { CallStateHolder(scope) }
+            val phone = remember { SampleCallDriver(holder, scope) }
+            LaunchedEffect(Unit) { phone.dial(MeeraParty) }
+            CallRoot(holder.state.collectAsState().value, phone, {}, {}, {}, {}, canBlock = false)
+        }
         "connected" -> Backdrop(Light.Connected) { OutgoingCallScreen(MeeraParty, {}, sim = "SIM 1") }
         "incoming" -> Backdrop(Light.Incoming) { IncomingCallScreen(MeeraParty, NoIncoming, sim = "SIM 1") }
         "unknown" -> Backdrop(Light.Unknown) { IncomingCallScreen(CallParty("+917000012345"), NoIncoming, sim = "SIM 1") }

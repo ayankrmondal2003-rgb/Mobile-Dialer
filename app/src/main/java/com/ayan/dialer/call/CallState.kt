@@ -148,6 +148,14 @@ data class AudioSnapshot(
     val routes: Set<AudioRoute> = setOf(AudioRoute.Earpiece, AudioRoute.Speaker),
 )
 
+/**
+ * Android 14+ reports the sound in two ways. The list of places it can go ([endpointRoutes]) only
+ * comes when it changes, so on a received call it can be missing for the whole call. Until it comes,
+ * the older report ([state]), which is always sent, decides.
+ */
+fun audioFrom(endpointRoute: AudioRoute?, endpointRoutes: Set<AudioRoute>, muted: Boolean, state: AudioSnapshot): AudioSnapshot =
+    if (endpointRoutes.isEmpty()) state else AudioSnapshot(muted, endpointRoute ?: state.route, endpointRoutes)
+
 sealed interface CallEvent {
     /**
      * Telecom's view: [call] is the call to show (see [CallReducer.pickForeground]), null when there

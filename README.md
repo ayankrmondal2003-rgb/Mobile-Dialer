@@ -6,7 +6,7 @@ internet permission**, no ads and no analytics.
 
 | | |
 |---|---|
-| Version | 0.15.3 |
+| Version | 0.15.4 |
 | Package | `com.ayan.dialer` |
 | Android | 13 or newer (`minSdk 33`, `targetSdk 37`) |
 | Built with | Kotlin, Jetpack Compose, coroutines and `StateFlow`, Navigation Compose |

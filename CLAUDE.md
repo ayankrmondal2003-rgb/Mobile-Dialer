@@ -101,7 +101,8 @@ app/src/debug/...            DesignPreviewActivity: screen gallery with sample d
   role (emergency numbers included; never check, change or delay a number), otherwise hand off
   with ACTION_DIAL. Telecom plays the ringtone (no `IN_CALL_SERVICE_RINGING`). Incoming calls use a
   CallStyle notification with a full-screen intent; ongoing calls a plain ongoing notification.
-  Audio uses `CallAudioState` below API 34 and `CallEndpoint` from 34. Nothing about a call is logged.
+  Audio uses `CallAudioState` below API 34 and `CallEndpoint` from 34. The list of endpoints only comes when it
+  changes, so on received calls it can be missing: then `CallAudioState` / `setAudioRoute` are used (`audioFrom`, 0.15.4). Nothing about a call is logged.
 - **Edge cases (phase 5):** withheld numbers keep why (`HiddenNumber`: private / unknown / payphone);
   call waiting shows "On a call with …" and "End call and answer" (answers only after the first call
   has really disconnected); calls inside a conference (`call.parent != null`) are hidden behind the

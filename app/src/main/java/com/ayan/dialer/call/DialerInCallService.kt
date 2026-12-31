@@ -317,10 +317,8 @@ class DialerInCallService : InCallService(), CallActions {
     private fun audio(): AudioSnapshot = if (Build.VERSION.SDK_INT >= 34) endpointAudio() else legacyAudio()
 
     @RequiresApi(34)
-    private fun endpointAudio(): AudioSnapshot {
-        val routes = endpoints.mapNotNull { routeOf(it) }.toSet().ifEmpty { setOf(AudioRoute.Earpiece, AudioRoute.Speaker) }
-        return AudioSnapshot(muted, endpoint?.let { routeOf(it) } ?: AudioRoute.Earpiece, routes)
-    }
+    private fun endpointAudio(): AudioSnapshot =
+        audioFrom(endpoint?.let { routeOf(it) }, endpoints.mapNotNull { routeOf(it) }.toSet(), muted, legacyAudio())
 
     @RequiresApi(34)
     private fun routeOf(e: CallEndpoint) = when (e.endpointType) {
@@ -331,7 +329,7 @@ class DialerInCallService : InCallService(), CallActions {
         else -> null
     }
 
-    @Suppress("DEPRECATION") // The only audio API before Android 14 (this phone runs 13).
+    @Suppress("DEPRECATION") // The only audio API before Android 14, and the fallback after it: see audioFrom().
     private fun legacyAudio(): AudioSnapshot {
         val state = callAudioState ?: return AudioSnapshot()
         val mask = state.supportedRouteMask
@@ -367,7 +365,7 @@ class DialerInCallService : InCallService(), CallActions {
         callAudioState?.let { muted = it.isMuted }
     }
 
-    @Deprecated("Telecom calls this before Android 14; newer versions use the endpoint callbacks below.")
+    @Deprecated("Newer versions also use the endpoint callbacks below, but those can be missing: see audioFrom().")
     override fun onCallAudioStateChanged(audioState: CallAudioState?) = publish()
 
     @RequiresApi(34)
@@ -435,22 +433,28 @@ class DialerInCallService : InCallService(), CallActions {
 
     override fun setRoute(route: AudioRoute) {
         if (Build.VERSION.SDK_INT >= 34) {
-            val target = endpoints.firstOrNull { routeOf(it) == route } ?: return
+            // On a received call Telecom may never have sent the list: ask the older way instead.
+            val target = endpoints.firstOrNull { routeOf(it) == route } ?: return setLegacyRoute(route)
             requestCallEndpointChange(target, mainExecutor, object : OutcomeReceiver<Void, CallEndpointException> {
                 override fun onResult(result: Void?) = Unit
-                override fun onError(error: CallEndpointException) = Unit
+                override fun onError(error: CallEndpointException) {
+                    if (error.code == CallEndpointException.ERROR_ENDPOINT_DOES_NOT_EXIST) setLegacyRoute(route)
+                }
             })
         } else {
-            val mask = when (route) {
-                AudioRoute.Earpiece -> CallAudioState.ROUTE_EARPIECE
-                AudioRoute.Speaker -> CallAudioState.ROUTE_SPEAKER
-                AudioRoute.Wired -> CallAudioState.ROUTE_WIRED_HEADSET
-                AudioRoute.Bluetooth -> CallAudioState.ROUTE_BLUETOOTH
-            }
-            @Suppress("DEPRECATION") // See legacyAudio().
-            setAudioRoute(mask)
+            setLegacyRoute(route)
         }
     }
+
+    @Suppress("DEPRECATION") // See legacyAudio().
+    private fun setLegacyRoute(route: AudioRoute) = setAudioRoute(
+        when (route) {
+            AudioRoute.Earpiece -> CallAudioState.ROUTE_EARPIECE
+            AudioRoute.Speaker -> CallAudioState.ROUTE_SPEAKER
+            AudioRoute.Wired -> CallAudioState.ROUTE_WIRED_HEADSET
+            AudioRoute.Bluetooth -> CallAudioState.ROUTE_BLUETOOTH
+        },
+    )
 
     override fun toggleHold() {
         val call = foreground ?: return

@@ -15,8 +15,8 @@ android {
         // Built for one phone: Galaxy F62 on Android 13 (API 33).
         minSdk = 33
         targetSdk = 37
-        versionCode = 22
-        versionName = "0.15.3"
+        versionCode = 23
+        versionName = "0.15.4"
         // Real calls through the InCallService, and the default phone app role (phase 3).
         buildConfigField("boolean", "REAL_CALLS", "true")
         // Call recording (the :recorder module); off only in the noRecorder build.
